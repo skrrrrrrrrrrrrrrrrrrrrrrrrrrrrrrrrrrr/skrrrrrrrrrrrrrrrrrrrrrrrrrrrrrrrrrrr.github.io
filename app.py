@@ -10,6 +10,8 @@ from plotly.subplots import make_subplots
 
 st.set_page_config(page_title="시간별 날씨 시각화", page_icon="🌦️", layout="wide")
 
+MODEL = "gemini-3.1-flash-lite"  # 사용할 Gemini 모델 (코드에서 고정)
+
 
 # ---------------------------------------------------------------
 # 1. Gemini API 호출
@@ -172,7 +174,6 @@ st.caption("Gemini API로 수집한 시간별 기온·습도·강수량을 Plotl
 with st.sidebar:
     st.header("설정")
     api_key = get_api_key() or st.text_input("Gemini API Key", type="password")
-    model = st.text_input("모델", value="gemini-3.1-flash-lite")
     region = st.text_input("지역", value="서울 강남")
     target_date = st.date_input("날짜", value=date(2022, 8, 20))
     run = st.button("데이터 수집 및 시각화", type="primary", use_container_width=True)
@@ -184,7 +185,7 @@ if run:
 
     try:
         with st.spinner("Gemini에서 데이터를 가져오는 중..."):
-            raw_text = fetch_weather_text(api_key, model, target_date, region)
+            raw_text = fetch_weather_text(api_key, MODEL, target_date, region)
         df, summary = parse_response(raw_text)
     except ValueError as e:
         st.error(f"응답 파싱 실패: {e}")
